@@ -1,0 +1,32 @@
+diff --git a/crates/anisette/src/protocol.rs b/crates/anisette/src/protocol.rs
+index 0405fc2..e5999ee 100644
+--- a/crates/anisette/src/protocol.rs
++++ b/crates/anisette/src/protocol.rs
+@@ -181,6 +181,10 @@ impl Identifier {
+     /// # Errors
+     /// Returns an error unless standard Base64 decodes to exactly 16 bytes.
+     pub fn decode(encoded: &str) -> Result<Self, InputError> {
++        // SideStore sends 32 hex digits; never ambiguous with the 22/24 character Base64 form.
++        if let Ok(uuid) = encoded.parse::<uuid::fmt::Simple>() {
++            return Ok(Self(uuid.into_uuid()));
++        }
+         let mut bytes = [0; 16];
+         match STANDARD.decode_slice(encoded, &mut bytes) {
+             Ok(16) => Ok(Self::from_bytes(bytes)),
+@@ -327,3 +331,16 @@ pub struct V1Headers<'a> {
+     #[serde(rename = "X-Apple-Client-App-Name")]
+     pub client_app_name: &'a str,
+ }
++
++#[cfg(test)]
++mod sidestore_identifier {
++    use super::Identifier;
++
++    #[test]
++    fn hex_and_base64_decode_to_the_same_bytes() {
++        let id = Identifier::from_bytes([0xab; 16]);
++        assert_eq!(Identifier::decode(&"ab".repeat(16)).unwrap(), id);
++        assert_eq!(Identifier::decode("q6urq6urq6urq6urq6urqw==").unwrap(), id);
++        assert!(Identifier::decode(&"ab".repeat(15)).is_err());
++    }
++}
