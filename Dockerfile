@@ -12,6 +12,6 @@ RUN git apply /tmp/sidestore-hex-identifier.patch \
 # Pinned upstream image supplies the verified ADI assets.
 FROM ghcr.io/fdkevin0/anisette-server-rs@sha256:e55a5e75c6f989f2ba8c04d8154eaad7cacc909a6878b44a963affdfc1337727
 COPY --from=build /src/target/release/anisette-server /usr/local/bin/anisette-server
-ENV ANISETTE_BACKEND=windows ANISETTE_LISTEN=0.0.0.0:6969 ANISETTE_V3_ONLY=true
-RUN anisette-server --backend windows --check
+ENV ANISETTE_BACKEND=macos ANISETTE_LISTEN=0.0.0.0:6969 ANISETTE_V3_ONLY=true
+RUN anisette-server --backend macos --check
 EXPOSE 6969
